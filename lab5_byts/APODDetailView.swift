@@ -1,17 +1,18 @@
 import SwiftUI
 import UIKit
+import SafariServices
 
 struct APODDetailView: View {
     let entry: APODEntry
     @State private var descriptionText = ""
-
+    @State private var showSafari = false
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(entry.title)
                     .font(.title.bold())
 
-                Text(entry.date)
+                Text(entry.formattedDate)
                     .foregroundStyle(.secondary)
 
                 media
@@ -19,7 +20,14 @@ struct APODDetailView: View {
                 Text(descriptionText)
 
                 if let pageURL = entry.pageURL {
-                    Link("Відкрити публікацію на сайті NASA", destination: pageURL)
+                    Button("Відкрити публікацію на сайті NASA") {
+                        showSafari = true
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .sheet(isPresented: $showSafari) {
+                        SafariView(url: pageURL)
+                            .ignoresSafeArea()
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -80,5 +88,19 @@ struct APODDetailView: View {
 
         return text?.string.trimmingCharacters(in: .whitespacesAndNewlines)
             ?? "Не вдалося прочитати опис."
+    }
+}
+
+struct SafariView: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        return SFSafariViewController(url: url)
+    }
+
+    func updateUIViewController(
+        _ uiViewController: SFSafariViewController,
+        context: Context
+    ) {
     }
 }

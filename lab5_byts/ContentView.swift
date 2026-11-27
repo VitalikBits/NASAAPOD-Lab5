@@ -36,7 +36,7 @@ struct ContentView: View {
                             Text(entry.title)
                                 .font(.headline)
 
-                            Text(entry.date)
+                            Text(entry.formattedDate)
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
